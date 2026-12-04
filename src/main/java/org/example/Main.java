@@ -26,16 +26,24 @@ public class Main {
 
         get("/status",(Request,Response)->"server is running");
 
+//        get("/user",(req,res)->{
+//
+//            try {
+//                int age = Integer.parseInt(req.queryParams("age"));
+//                res.status(201);
+//                return "User age : "+age;
+//            } catch (NumberFormatException exception) {
+//                res.status(400);
+//                return "invalid";
+//            }
+//
+//        });
+
         get("/user",(req,res)->{
 
-            try {
                 int age = Integer.parseInt(req.queryParams("age"));
                 res.status(201);
                 return "User age : "+age;
-            } catch (NumberFormatException exception) {
-                res.status(400);
-                return "invalid";
-            }
 
         });
 
@@ -47,6 +55,10 @@ public class Main {
 
 
             return url;
+        });
+
+        post("/error",(req,res)->{
+            throw new Exception("error occured");
         });
 
         get("/port",(Request,Response)->"port running on : "+SERVER_PORT);
@@ -105,6 +117,12 @@ public class Main {
 //        });
         after((request, response) -> {
             System.out.println("bye...bye");
+        });
+
+        exception(Exception.class,(exception,req,res)->{
+            res.status(500);
+            res.body(exception.getMessage());
+            return;
         });
     }
 }
