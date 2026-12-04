@@ -1,13 +1,14 @@
 package org.example;
 
 import com.google.gson.Gson;
+import lombok.extern.slf4j.Slf4j;
 import spark.Request;
 import spark.Response;
 
 import static spark.Spark.*;
 
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
+@Slf4j//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
@@ -30,6 +31,7 @@ public class Main {
             String url = req.url();
 
             System.out.println("Requested URL: " + url);
+
 
             return url;
         });
@@ -63,8 +65,33 @@ public class Main {
             return gson.toJson(user);
         });
 
-//        post("/post",(req,res)->{
-//
+        get("/product",(req,res)->{
+            log.info("product called");
+            String body = req.body();
+            Product product = gson.fromJson(body, Product.class);
+
+            System.out.println(product);
+
+            log.info(product.getProductId());
+            log.info(product.getProductName());
+            log.info(""+product.getProductQuantity());
+
+            res.status(200);
+            res.body(gson.toJson(product));
+            return gson.toJson(product);
+//            return null;
+        });
+
+//        before((request, response) -> {
+//            log.info("url = "+request.url());
+//            log.info("path info = " +request.pathInfo());
+//            log.info("type = " +request.contentType());
 //        });
+        before((request, response) -> {
+            halt(401,"not allowed");
+        });
+        after((request, response) -> {
+            System.out.println("bye...bye");
+        });
     }
 }
