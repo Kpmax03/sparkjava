@@ -26,6 +26,19 @@ public class Main {
 
         get("/status",(Request,Response)->"server is running");
 
+        get("/user",(req,res)->{
+
+            try {
+                int age = Integer.parseInt(req.queryParams("age"));
+                res.status(201);
+                return "User age : "+age;
+            } catch (NumberFormatException exception) {
+                res.status(400);
+                return "invalid";
+            }
+
+        });
+
         get("/url", (req, res) -> {
 
             String url = req.url();
@@ -82,14 +95,14 @@ public class Main {
 //            return null;
         });
 
-//        before((request, response) -> {
-//            log.info("url = "+request.url());
-//            log.info("path info = " +request.pathInfo());
-//            log.info("type = " +request.contentType());
-//        });
         before((request, response) -> {
-            halt(401,"not allowed");
+            log.info("url = "+request.url());
+            log.info("path info = " +request.pathInfo());
+            log.info("type = " +request.contentType());
         });
+//        before((request, response) -> {
+//            halt(401,"not allowed");
+//        });
         after((request, response) -> {
             System.out.println("bye...bye");
         });
