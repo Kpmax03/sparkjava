@@ -1,17 +1,70 @@
 package org.example;
 
+import com.google.gson.Gson;
+import spark.Request;
+import spark.Response;
+
+import static spark.Spark.*;
+
+
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.printf("Hello and welcome!");
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+        System.out.println("hello");
+
+        Gson gson = new Gson();
+
+        int SERVER_PORT=8080;
+        port(SERVER_PORT);
+
+        get("/hello", (req, res) -> "Hello World");
+
+        get("/put",(Request, Response)-> "put method");
+
+        get("/status",(Request,Response)->"server is running");
+
+        get("/url", (req, res) -> {
+
+            String url = req.url();
+
+            System.out.println("Requested URL: " + url);
+
+            return url;
+        });
+
+        get("/port",(Request,Response)->"port running on : "+SERVER_PORT);
+
+        get("/user",(req,res)->{
+            String name = req.queryParams("name");
+            String age = req.queryParams("age");
+            return "name : "+ name + " and age :"+age;
+        });
+
+        get("/user/:name",(req,res)->{
+            String name = req.params(":name");
+            return name;
+        });
+        post("/users", (req, res) -> {
+
+            System.out.println("POST endpoint called!");
+
+            System.out.println("Request Body: " + req.body());
+
+            User user = gson.fromJson(req.body(), User.class);
+
+            System.out.println("Name: " + user.getName());
+            System.out.println("Age: " + user.getAge());
+
+            res.status(201);
+            res.type("application/json");
+
+            return gson.toJson(user);
+        });
+
+//        post("/post",(req,res)->{
+//
+//        });
     }
 }
